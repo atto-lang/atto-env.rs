@@ -16,6 +16,13 @@ const NAMES: &[&str] = &[
     "ATTO_TOPOLOGY_CLI",
 ];
 
+fn human_value(value: &str) -> Result<&str, &'static str> {
+    if value.chars().any(char::is_control) {
+        return Err("setting contains control characters; use --json");
+    }
+    Ok(value)
+}
+
 fn run() -> Result<u8, &'static str> {
     let args: Vec<String> = env::args_os()
         .skip(1)
@@ -73,9 +80,9 @@ fn run() -> Result<u8, &'static str> {
         match env::var(name) {
             Ok(value) => {
                 if structured {
-                    writeln!(out, "{}", json!({"schema_version": 1, "name": name, "value": value}))
+                    writeln!(out, "{}", json!({"schema_version": 1, "name": name, "present": true, "value": value}))
                 } else {
-                    writeln!(out, "{value}")
+                    writeln!(out, "{}", human_value(&value)?)
                 }.map_err(|_| "stdout write failed")?;
             }
             Err(env::VarError::NotPresent) => {

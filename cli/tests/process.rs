@@ -70,3 +70,45 @@ fn help_and_version() {
     assert!(invoke(&["--help"]).status.success());
     assert_eq!(invoke(&["--version"]).stdout, b"atto-env 0.1.0\n");
 }
+
+#[test]
+fn explicit_value_output_and_absence_have_consistent_json_shape() {
+    let out = invoke(&["get", "ATTO_COMPILER", "--json"]);
+    assert!(out.status.success());
+    let result: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(result["present"], true);
+    assert_eq!(result["value"], "test compiler path");
+}
+
+#[test]
+fn human_output_refuses_control_values_and_json_round_trips() {
+    let value = "path\nsecond line";
+    for json_mode in [false, true] {
+        let mut command = Command::new(env!("CARGO_BIN_EXE_atto-env"));
+        command.env_clear().env("ATTO_COMPILER", value).args(["get", "ATTO_COMPILER"]);
+        if json_mode {
+            command.arg("--json");
+        }
+        let out = command.output().unwrap();
+        if json_mode {
+            assert!(out.status.success());
+            let result: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+            assert_eq!(result["value"], value);
+        } else {
+            assert_eq!(out.status.code(), Some(2));
+            assert!(out.stdout.is_empty());
+            assert!(!String::from_utf8(out.stderr).unwrap().contains(value));
+        }
+    }
+}
+
+#[test]
+fn empty_is_present_not_missing() {
+    let out = Command::new(env!("CARGO_BIN_EXE_atto-env"))
+        .env_clear().env("ATTO_COMPILER", "")
+        .args(["get", "ATTO_COMPILER", "--json"]).output().unwrap();
+    assert!(out.status.success());
+    let result: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(result["present"], true);
+    assert_eq!(result["value"], "");
+}
