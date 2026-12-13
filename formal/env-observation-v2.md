@@ -1,0 +1,3 @@
+# Two-run observation model (MODEL_ONLY)
+
+Exact SMT blob `baad1b9ab4b99dba80cc16a64ae1e33fd21067aa` executed locally with system libz3 via Z3_eval_smtlib2_string. Results: UNSAT UNSAT UNSAT UNSAT SAT SAT SAT. Reproduce with `z3 formal/env-observation-v2.smt2`. Four counterexample queries, one positive control and two explicit mutant definitions. The list observation abstracts one selected key and holds presence fixed; it does not model formatting or prove timing noninterference. Argument validity, UTF-8 classification, environment snapshot, safe character classification and FFI results are assumptions. No compiler or full Rust implementation refinement claim.
