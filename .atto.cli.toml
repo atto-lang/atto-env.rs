@@ -1,0 +1,15 @@
+schema_version = "1"
+
+[package]
+name = "atto-env"
+version = "0.1.0"
+kind = "cli"
+description = "Read-only AttoLang environment inspection"
+license = "MIT"
+
+[package.repository]
+vcs = "git"
+url = "https://github.com/atto-lang/atto-env.rs"
+
+[cli]
+name = "atto-env"

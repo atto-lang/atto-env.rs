@@ -1,0 +1,18 @@
+[parse]
+allow_unknown = false
+
+[env]
+load = false
+
+[commands.list]
+help = "Report presence of recognized Atto environment settings without values."
+
+[commands.get]
+help = "Read one explicitly selected recognized Atto setting."
+
+[flags.json]
+env = "ATTO_ENV_JSON"
+aliases = ["json"]
+type = "bool"
+default = false
+help = "Emit a versioned JSON response."

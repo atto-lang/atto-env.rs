@@ -1,7 +1,22 @@
 # atto-env.rs
 
-Standalone Rust component for `atto env` (environment inspection), distinct from [`atto-venv.rs`](https://github.com/atto-lang/atto-venv.rs), which owns virtual environment lifecycle.
+Candidate Rust component for `atto env`: read-only inspection of Atto developer-tool configuration. Distinct from [atto-venv.rs](https://github.com/atto-lang/atto-venv.rs), which owns virtual environment lifecycle. This component does not activate, create, install or modify virtual environments.
 
-The current [CLI specification](https://github.com/atto-lang/atto-cli-spec.md/blob/main/spec/commands-v1.md) still associates `env` with the virtual-environment component. This repository establishes a separate candidate as requested by the owner; do not replace the existing legacy `atto-env` executable or register a managed release until the naming and compatibility migration is qualified. Follow [organization governance](https://github.com/atto-lang/.github/blob/main/AGENTS.md).
+The current [CLI spec](https://github.com/atto-lang/atto-cli-spec.md/blob/main/spec/commands-v1.md) still associates env with the virtual environment component, whose existing binary is named atto-env. Do not install both binaries into the same prefix or replace the existing launcher route. Separate command ownership, legacy compatibility and launcher-mediated qualification require coordinated changes before registration.
 
-Initial bootstrap; no executable or release qualification is asserted by this commit.
+## Candidate interface
+
+    atto-env list
+    atto-env list --json
+    atto-env get ATTO_COMPILER
+    atto-env get ATTO_COMPILER --json
+    atto-env --help
+    atto-env --version
+
+The initial allowlist covers ATTO_COMPILER, ATTO_COVERAGE_CLI, ATTO_DEBUGGER_CLI, ATTO_INDEX_CLI and ATTO_TOPOLOGY_CLI, all documented launcher settings. list reports presence only (including empty values); get returns one explicitly selected UTF-8 value. Other names, including token settings, are rejected. The human value output is raw and may include newlines; use JSON for machine consumption. JSON schema_version is 1. No dotenv loading, project writes, global environment mutations or subprocess invocation. A private temporary directory supplies the embedded parser contract. Non-UTF-8 operands or values are rejected rather than silently transformed. Exit 0 success, 1 absent requested setting, 2 malformed invocation or operational failure; diagnostics on stderr.
+
+## Layout and verification
+
+Root virtual workspace, cli/Cargo.toml, cli/src/main.rs and .atto.cli.toml implement the candidate v1 layout and package descriptor. Uses bundled flags2env from the canonical upstream Git repository at an exact revision. The direct process tests are not yet executed. CI resolves a candidate Cargo.lock, then runs offline locked tests/build/install on three hosts. Commit a reviewed lock before release; the first candidate is not reproducibly qualified across dependency resolutions. Direct/launcher parity, full CLI spec reconciliation, release catalog admission and formal evidence remain pending. No backend guest verification claimed.
+
+Follow [organization governance](https://github.com/atto-lang/.github/blob/main/AGENTS.md).
