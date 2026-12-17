@@ -1,0 +1,30 @@
+name: Environment observation model
+on:
+  push:
+    paths: ['formal/**', '.github/workflows/env-observation-formal.yml']
+  pull_request:
+    paths: ['formal/**', '.github/workflows/env-observation-formal.yml']
+permissions:
+  contents: read
+jobs:
+  model:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Verify exact head and run baseline plus formula mutations
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          git log -1 --format='SOURCE_HEAD_TREE %H %T'
+          test "$(git hash-object formal/env-observation-v2.smt2)" = baad1b9ab4b99dba80cc16a64ae1e33fd21067aa
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends z3
+          z3 --version
+          python3 -I formal/check-observation.py
+          test -z "$(git status --porcelain --untracked-files=all)"
